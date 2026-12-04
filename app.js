@@ -40,19 +40,24 @@ app.post('/books', bookController.createBook);
 app.get('/books/:isbn/copies/:copyNo',
     bookCopyController.getCopy);
 
+    app.post('/books/:isbn/copies',
+    bookCopyController.createCopy);
+
 app.put('/books/:isbn/copies/:copyNo',
     bookCopyController.updateCopy);
 
 app.delete('/books/:isbn/copies/:copyNo',
     bookCopyController.deleteCopy);
-
 app.put('/books/:isbn/copies/:copyNo/rent',
     bookCopyController.rentCopy);
 
 app.put('/books/:isbn/copies/:copyNo/return',
     bookCopyController.returnCopy);
 
-// Start server
+    app.post('/books/:isbn/copies', bookCopyController.createCopy);
+
 app.listen(3000, () => {
+    console.log('LAB 11 SERVER RUNNING');
+    console.log(__filename);
     console.log('Listening on port 3000');
 });

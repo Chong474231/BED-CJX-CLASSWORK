@@ -144,11 +144,40 @@ async function deleteCopy(isbn, copyNo) {
     }
 }
 
+// Create a new book copy
+async function createCopy(isbn, copyNo, rentalRate) {
+    let connection;
+
+    try {
+        connection = await sql.connect(dbConfig);
+
+        const result = await connection.request()
+            .input('isbn', sql.Char(10), isbn)
+            .input('copyNo', sql.TinyInt, copyNo)
+            .input('rentalRate', sql.SmallMoney, rentalRate)
+            .input('status', sql.Char(1), 'D')
+           .query(`
+    INSERT INTO BookCopy
+        (ISBN, CopyNo, DateIn, RentalRate, Status)
+    OUTPUT INSERTED.*
+    VALUES
+        (@isbn, @copyNo, CAST(GETDATE() AS DATE),
+         @rentalRate, @status)
+`);
+
+        return result.recordset[0] || null;
+
+    } finally {
+        if (connection) await connection.close();
+    }
+}
+
 module.exports = {
     getCopy,
     updateCopy,
     deleteCopy,
     checkAvailable,
     markRented,
-    markReturned
+    markReturned,
+    createCopy
 };
